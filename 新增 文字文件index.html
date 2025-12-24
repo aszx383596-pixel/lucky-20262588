@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>選字占卜｜聖誕快樂</title>
+
+<style>
+:root{
+  --bg:#0a1128;
+  --glass1:rgba(255,255,255,.10);
+  --glass2:rgba(18,26,52,.80);
+  --gold:#fcd34d;
+  --orange:#f97316;
+  --pink:#fbcfe8;
+}
+
+/* ===== 基本 ===== */
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",Arial;
+  color:#fff;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #1a2552, var(--bg));
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+}
+.wrap{
+  width:min(900px,92vw);
+  padding:28px 0 64px;
+}
+
+/* ===== 標題 ===== */
+.pills{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.pill{
+  font-size:12px;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid rgba(252,211,77,.35);
+  color:var(--gold);
+  background:rgba(252,211,77,.10);
+}
+h1{font-size:22px; margin:6px 0 8px;}
+p{margin:0 0 14px; color:rgba(255,255,255,.75); line-height:1.8;}
+
+/* ===== 卡片區 ===== */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+  margin-top:16px;
+}
+.opt{
+  position:relative;
+  overflow:hidden;
+  padding:20px 18px;
+  border-radius:20px;
+  cursor:pointer;
+
+  background:
+    radial-gradient(900px 240px at 25% 10%, rgba(255,255,255,.14), transparent 55%),
+    linear-gradient(180deg, var(--glass1), var(--glass2));
+
+  border:1px solid rgba(252,211,77,.28);
+  box-shadow:
+    0 18px 50px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.12);
+
+  backdrop-filter:blur(12px);
+  transition:.16s ease;
+}
+.opt:hover{
+  transform:translateY(-3px);
+  border-color:rgba(252,211,77,.55);
+}
+
+/* 玻璃反光 */
+.opt::before{
+  content:"";
+  position:absolute;
+  top:-90px; right:-140px;
+  width:360px; height:240px;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 60%);
+  transform:rotate(14deg);
+}
+/* 雪點亮片 */
+.opt::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 2px),
+    radial-gradient(circle, rgba(252,211,77,.22) 1px, transparent 2px);
+  background-size:28px 28px,46px 46px;
+  opacity:.18;
+}
+
+/* 字 */
+.big{
+  font-size:32px;
+  font-weight:900;
+  letter-spacing:10px;
+  color:#fff;
+  text-shadow:
+    0 0 12px rgba(255,255,255,.45),
+    0 0 24px rgba(252,211,77,.35);
+}
+.hint{
+  margin-top:10px;
+  font-size:13px;
+  color:rgba(255,255,255,.8);
+}
+
+/* ===== Loading ===== */
+.loading{
+  display:none;
+  margin-top:18px;
+  padding:18px;
+  border-radius:20px;
+  background:linear-gradient(180deg,var(--glass1),var(--glass2));
+  border:1px solid rgba(252,211,77,.22);
+  backdrop-filter:blur(12px);
+}
+.bar{
+  margin-top:12px;
+  height:10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.15);
+  overflow:hidden;
+}
+.bar div{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--gold),var(--pink),var(--orange));
+  animation:fill 1s forwards;
+}
+@keyframes fill{to{width:100%}}
+
+/* ===== 結果面板 ===== */
+.panel{
+  display:none;
+  margin-top:18px;
+  padding:18px;
+  border-radius:20px;
+  background:linear-gradient(180deg,var(--glass1),var(--glass2));
+  border:1px solid rgba(252,211,77,.28);
+  backdrop-filter:blur(12px);
+}
+.panel h2{
+  margin:0 0 10px;
+  font-size:18px;
+  text-shadow:0 0 14px rgba(252,211,77,.25);
+}
+.resultText{
+  white-space:pre-wrap;
+  line-height:1.85;
+  color:rgba(255,255,255,.9);
+}
+
+/* ===== 按鈕 ===== */
+.actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+.btn{
+  padding:10px 14px;
+  border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(15,23,51,.95));
+  border:1px solid rgba(252,211,77,.22);
+  color:#fff;
+  cursor:pointer;
+}
+.btn:hover{border-color:rgba(252,211,77,.55)}
+.cta{
+  background:linear-gradient(180deg,var(--gold),#fbbf24);
+  color:#0a1128;
+  font-weight:900;
+  border:none;
+}
+
+/* ===== Toast ===== */
+.toast{
+  display:none;
+  margin-top:10px;
+  font-size:13px;
+  color:var(--pink);
+  text-shadow:0 0 10px rgba(251,207,232,.35);
+}
+
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="pills">
+    <span class="pill">🎄 選字占卜</span>
+    <span class="pill">聖誕快樂</span>
+    <span class="pill">開運實實｜AI喜真</span>
+  </div>
+
+  <h1>請憑直覺，選一個你最有感的字</h1>
+  <p>從「聖、誕、快、樂」中選一個，第一眼最準。</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="loading" id="loading">
+    <strong>能量讀取中…</strong>
+    <div class="bar"><div></div></div>
+  </div>
+
+  <div class="panel" id="panel">
+    <h2 id="title"></h2>
+    <div class="resultText" id="text"></div>
+    <div class="actions">
+      <button class="btn" id="copy">📋 複製結果</button>
+      <button class="btn" id="again">🔁 再抽一次</button>
+      <a class="btn cta" href="https://portaly.cc/cjhen/pages/cjhen-about2026126" target="_blank">
+        ✨ 參加元月開運儀式
+      </a>
+    </div>
+    <div class="toast" id="toast">已複製 ✨</div>
+  </div>
+</div>
+
+<script>
+const CTA = "https://portaly.cc/cjhen/pages/cjhen-about2026126";
+
+const OPTIONS = [
+ {k:"聖",t:"【聖】回到內在、對齊初心",
+  c:"你最近需要的是安靜與對齊。少比較、多相信，心一穩，路就清楚。\n\n元月是一整年度氣場定錨的關鍵時刻，若沒有好好調理能量，好運很容易流失。"},
+ {k:"誕",t:"【誕】新開始正在醞釀",
+  c:"舊狀態正在結束，新可能正在成形。即使慢，也是在前進。\n\n元月是一整年度氣場定錨的關鍵時刻，若沒有好好調理能量，好運很容易流失。"},
+ {k:"快",t:"【快】行動比完美重要",
+  c:"卡住不是能力，是猶豫。先動起來，局面自然鬆動。\n\n元月是一整年度氣場定錨的關鍵時刻，若沒有好好調理能量，好運很容易流失。"},
+ {k:"樂",t:"【樂】你值得輕鬆一點",
+  c:"當你允許自己快樂，能量才會回流。好事常在笑得出來時靠近。\n\n元月是一整年度氣場定錨的關鍵時刻，若沒有好好調理能量，好運很容易流失。"}
+];
+
+const grid=document.getElementById("grid");
+const loading=document.getElementById("loading");
+const panel=document.getElementById("panel");
+const title=document.getElementById("title");
+const text=document.getElementById("text");
+const toast=document.getElementById("toast");
+
+OPTIONS.forEach(o=>{
+  const b=document.createElement("div");
+  b.className="opt";
+  b.innerHTML=`<div class="big">${o.k}</div><div class="hint">點我揭曉</div>`;
+  b.onclick=()=>pick(o);
+  grid.appendChild(b);
+});
+
+function pick(o){
+  panel.style.display="none";
+  loading.style.display="block";
+  setTimeout(()=>{
+    loading.style.display="none";
+    title.textContent=o.t;
+    text.textContent=o.c+"\n\n✨ 若想在元月搶先佈局好運氣，點擊下方連結參加【元月開運儀式】：\n"+CTA;
+    panel.style.display="block";
+    panel.scrollIntoView({behavior:"smooth"});
+  },1000);
+}
+
+document.getElementById("copy").onclick=async()=>{
+  await navigator.clipboard.writeText(title.textContent+"\n\n"+text.textContent);
+  toast.style.display="block";
+  setTimeout(()=>toast.style.display="none",1400);
+};
+document.getElementById("again").onclick=()=>{
+  panel.style.display="none";
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+</script>
+</body>
+</html>
